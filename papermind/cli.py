@@ -11,7 +11,7 @@ import argparse
 import json
 from pathlib import Path
 
-from papermind import db, generate, ingest, nlp
+from papermind import config, db, generate, ingest, nlp
 from papermind.analysis import analyze
 
 
@@ -30,7 +30,8 @@ def main(argv=None):
     p.add_argument("files", type=Path, nargs="+"); p.add_argument("--area", required=True)
     p.add_argument("--exam", default="ENDSEM", choices=["GATE", "MIDSEM", "ENDSEM", "OTHER"]); p.add_argument("--year", type=int)
     p.add_argument("--title")
-    sub.add_parser("train")
+    t = sub.add_parser("train", help="evaluate (temporal hold-out + leave-one-year-out) then fit the deployed model")
+    t.add_argument("--zero-shot", action="store_true", help="also score the zero-shot embedding baseline (needs sentence-transformers)")
     a = sub.add_parser("analyze"); a.add_argument("area")
     c = sub.add_parser("chat", help="talk to the personal study assistant"); c.add_argument("--student", default="me")
     q = sub.add_parser("generate"); q.add_argument("request"); q.add_argument("--seed", type=int); q.add_argument("--out", type=Path)
@@ -51,10 +52,20 @@ def main(argv=None):
         print(f"  read via {paper['method']}")
         store(con, paper, args.title or args.files[0].name)
     elif args.cmd == "train":
+        reports = {}
         for area in nlp.areas():
             rows = db.questions(con, area)
             if len({r["year"] for r in rows}) >= 2:
-                print(json.dumps(nlp.train(rows, area)))
+                reports[area] = nlp.evaluate(rows, area, zero_shot=args.zero_shot)
+                nlp.train(rows, area)
+                h, cv = reports[area]["temporal_holdout"], reports[area]["leave_one_year_out"]["summary"]["student"]
+                print(f"{area}: test = {h['test_papers']} papers {h['test_years']} ({h['test_questions']} q, "
+                      f"{h['test_fraction']:.0%}) -> topic acc {h['student']['topic_accuracy']}, unit acc "
+                      f"{h['student']['unit_accuracy']} | leave-one-year-out topic acc "
+                      f"{cv['topic_accuracy']['mean']} +/- {cv['topic_accuracy']['std']}")
+        out = config.ROOT / "data" / "eval_report.json"
+        out.write_text(json.dumps(reports, indent=1))
+        print(f"full evaluation report -> {out}")
     elif args.cmd == "analyze":
         print(json.dumps(analyze(db.questions(con, args.area)), indent=1, default=list))
     elif args.cmd == "chat":

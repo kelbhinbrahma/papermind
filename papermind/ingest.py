@@ -88,6 +88,13 @@ def sequential(nums: list[int]) -> list[int]:
     return out
 
 
+def quality(qs: list[dict]) -> int:
+    """How usable a parse is: questions with real text, minus distance from 65. Scanned papers often carry a thin
+    junk text layer (answer overlays like 'Options :', 'Correct Answer : 36') that yields ~65 empty questions."""
+    real = sum(len(q["text"]) >= 25 and not q["text"].startswith(("Options", "Correct Answer")) for q in qs)
+    return real - abs(len(qs) - 65)
+
+
 def is_clean(qs: list[dict]) -> bool:
     return [q["qno"] for q in qs] == [str(i) for i in range(1, 66)] and all(len(q["text"]) > 15 for q in qs)
 
@@ -178,7 +185,7 @@ def ingest_gate(paper_pdf: Path, key_pdf: Path | None = None) -> dict:
     elif not is_clean(qs):  # scanned, or a layout the text layer garbles: try local OCR
         try:
             oqs = parse_gate_paper(ocr_pages(paper_pdf), ocr=True)
-            if is_clean(oqs) or abs(len(oqs) - 65) < abs(len(qs) - 65):
+            if quality(oqs) > quality(qs):
                 qs = oqs
         except ImportError:
             pass  # ocrmac is macOS-only; keep the text-layer result

@@ -144,42 +144,130 @@ def _feat(q: dict) -> str:
     return f"{q.get('section') or ''} {q['text']} {' '.join(q.get('options') or [])}"
 
 
-def train(rows: list[dict], area: str) -> dict:
-    """Train TF-IDF + LogisticRegression on labelled rows; hold out the latest year for evaluation."""
-    import joblib
+def _make_model():
     from sklearn.linear_model import LogisticRegression
-    from sklearn.metrics import accuracy_score, f1_score
     from sklearn.pipeline import make_pipeline
 
-    rows = [r for r in rows if r.get("topic") and r.get("label_source") in ("llm", "manual", "zero-shot")]
-    y = [f"{r['unit']} || {r['topic']}" for r in rows]
-    X = [_feat(r) for r in rows]
-    years = sorted({r["year"] for r in rows})
-    make = lambda: make_pipeline(  # noqa: E731
+    return make_pipeline(
         TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1),
         LogisticRegression(max_iter=2000, C=5, class_weight="balanced"),
     )
-    report = {"area": area, "n": len(rows), "classes": len(set(y)), "years": years}
-    if len(years) > 1:
-        test = [r["year"] == years[-1] for r in rows]
-        tr = [i for i, t in enumerate(test) if not t]
-        te = [i for i, t in enumerate(test) if t]
-        m = make().fit([X[i] for i in tr], [y[i] for i in tr])
-        pred = m.predict([X[i] for i in te])
-        gold = [y[i] for i in te]
-        report |= {
-            "held_out_year": years[-1],
-            "topic_accuracy": round(accuracy_score(gold, pred), 3),
-            "topic_macro_f1": round(f1_score(gold, pred, average="macro", zero_division=0), 3),
-            "unit_accuracy": round(np.mean([p.split(" || ")[0] == g.split(" || ")[0] for p, g in zip(pred, gold)]), 3),
-        }
-    model = make().fit(X, y)
+
+
+def _label(r: dict) -> str:
+    return f"{r['unit']} || {r['topic']}"
+
+
+def _scores(gold: list[str], pred: list[str]) -> dict:
+    from sklearn.metrics import f1_score
+
+    return {
+        "n": len(gold),
+        "topic_accuracy": round(float(np.mean([p == g for p, g in zip(pred, gold)])), 3),
+        "topic_macro_f1": round(float(f1_score(gold, pred, average="macro", zero_division=0)), 3),
+        "unit_accuracy": round(float(np.mean([p.split(" || ")[0] == g.split(" || ")[0] for p, g in zip(pred, gold)])), 3),
+    }
+
+
+def _zero_shot_preds(test: list[dict], area: str) -> list[str]:
+    qs = [dict(r, unit=None, topic=None) for r in test]
+    label_zero_shot(qs, area)
+    return [_label(q) for q in qs]
+
+
+def temporal_split(rows: list[dict], min_papers: int = 3, min_frac: float = 0.2) -> set[int]:
+    """Hold out the most recent years until the test set has >= min_papers papers and >= min_frac of questions,
+    while keeping at least half of the questions for training. Returns the test years."""
+    years = sorted({r["year"] for r in rows}, reverse=True)
+    test, papers, n = set(), set(), 0
+    for y in years[:-1]:  # always leave the oldest year for training
+        yr = [r for r in rows if r["year"] == y]
+        if n + len(yr) > len(rows) / 2 and test:
+            break
+        test.add(y)
+        papers |= {r["paper_id"] for r in yr}
+        n += len(yr)
+        if len(papers) >= min_papers and n >= min_frac * len(rows):
+            break
+    return test
+
+
+def evaluate(rows: list[dict], area: str, zero_shot: bool = False) -> dict:
+    """Two evaluations of the distilled topic classifier against the LLM teacher's labels:
+    (1) temporal hold-out of the most recent papers (>= 3 papers, >= 20% of questions), with per-paper results;
+    (2) leave-one-year-out cross-validation, so every paper is a test paper once.
+    Baselines (majority class, optionally zero-shot embeddings) are scored on exactly the same splits."""
+    from collections import Counter
+
+    rows = [r for r in rows if r.get("topic") and r.get("label_source") in ("llm", "manual")]
+    years = sorted({r["year"] for r in rows})
+    report = {"area": area, "questions": len(rows), "papers": len({r["paper_id"] for r in rows}),
+              "classes": len({_label(r) for r in rows}), "years": [years[0], years[-1]] if years else []}
+    if len(years) < 2:
+        return report
+
+    def run(train_rows, test_rows):
+        model = _make_model().fit([_feat(r) for r in train_rows], [_label(r) for r in train_rows])
+        gold = [_label(r) for r in test_rows]
+        pred = list(model.predict([_feat(r) for r in test_rows]))
+        major = Counter(_label(r) for r in train_rows).most_common(1)[0][0]
+        out = {"student": _scores(gold, pred), "majority": _scores(gold, [major] * len(gold))}
+        if zero_shot:
+            out["zero_shot"] = _scores(gold, _zero_shot_preds(test_rows, area))
+        return out, gold, pred
+
+    # (1) temporal hold-out
+    test_years = temporal_split(rows)
+    train_rows = [r for r in rows if r["year"] not in test_years]
+    test_rows = [r for r in rows if r["year"] in test_years]
+    res, gold, pred = run(train_rows, test_rows)
+    per_paper = {}
+    for r, g, p in zip(test_rows, gold, pred):
+        per_paper.setdefault(r["title"], []).append((g, p))
+    report["temporal_holdout"] = {
+        "test_years": sorted(test_years),
+        "train_questions": len(train_rows), "test_questions": len(test_rows),
+        "test_papers": len({r["paper_id"] for r in test_rows}),
+        "test_fraction": round(len(test_rows) / len(rows), 3),
+        "test_classes": len(set(gold)),
+        **res,
+        "per_paper": {t: _scores([g for g, _ in v], [p for _, p in v]) for t, v in sorted(per_paper.items())},
+    }
+
+    # (2) leave-one-year-out cross-validation
+    folds = []
+    for y in years:
+        tr = [r for r in rows if r["year"] != y]
+        te = [r for r in rows if r["year"] == y]
+        if len({_label(r) for r in tr}) < 2:
+            continue
+        res, _, _ = run(tr, te)
+        folds.append({"year": y, **res})
+    def agg(method, metric):
+        v = [f[method][metric] for f in folds if method in f]
+        w = [f[method]["n"] for f in folds if method in f]
+        return {"mean": round(float(np.mean(v)), 3), "std": round(float(np.std(v)), 3),
+                "pooled": round(float(np.average(v, weights=w)), 3)}
+    methods = ["student", "majority"] + (["zero_shot"] if zero_shot else [])
+    report["leave_one_year_out"] = {
+        "folds": len(folds),
+        "summary": {m: {k: agg(m, k) for k in ("topic_accuracy", "topic_macro_f1", "unit_accuracy")} for m in methods},
+        "per_year": [{"year": f["year"], "n": f["student"]["n"], **{m: {k: f[m][k] for k in ("topic_accuracy", "unit_accuracy")} for m in methods}} for f in folds],
+    }
+    return report
+
+
+def train(rows: list[dict], area: str) -> None:
+    """Fit the deployed model on every labelled question (evaluation is done separately by evaluate())."""
+    import joblib
+
+    rows = [r for r in rows if r.get("topic") and r.get("label_source") in ("llm", "manual")]
+    model = _make_model().fit([_feat(r) for r in rows], [_label(r) for r in rows])
     models = joblib.load(config.MODEL_PATH) if config.MODEL_PATH.exists() else {}
     models[area] = model
     config.MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(models, config.MODEL_PATH)
     load_model.cache_clear()
-    return report
 
 
 @lru_cache

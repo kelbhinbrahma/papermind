@@ -1,0 +1,546 @@
+{
+ "gate_cs": {
+  "area": "gate_cs",
+  "questions": 1675,
+  "papers": 26,
+  "classes": 69,
+  "years": [
+   2011,
+   2026
+  ],
+  "temporal_holdout": {
+   "test_years": [
+    2024,
+    2025,
+    2026
+   ],
+   "train_questions": 1285,
+   "test_questions": 390,
+   "test_papers": 6,
+   "test_fraction": 0.233,
+   "test_classes": 66,
+   "student": {
+    "n": 390,
+    "topic_accuracy": 0.721,
+    "topic_macro_f1": 0.599,
+    "unit_accuracy": 0.872
+   },
+   "majority": {
+    "n": 390,
+    "topic_accuracy": 0.049,
+    "topic_macro_f1": 0.001,
+    "unit_accuracy": 0.131
+   },
+   "zero_shot": {
+    "n": 390,
+    "topic_accuracy": 0.715,
+    "topic_macro_f1": 0.642,
+    "unit_accuracy": 0.856
+   },
+   "per_paper": {
+    "GATE 2024 CS1": {
+     "n": 65,
+     "topic_accuracy": 0.708,
+     "topic_macro_f1": 0.623,
+     "unit_accuracy": 0.8
+    },
+    "GATE 2024 CS2": {
+     "n": 65,
+     "topic_accuracy": 0.754,
+     "topic_macro_f1": 0.571,
+     "unit_accuracy": 0.938
+    },
+    "GATE 2025 CS1": {
+     "n": 65,
+     "topic_accuracy": 0.738,
+     "topic_macro_f1": 0.631,
+     "unit_accuracy": 0.892
+    },
+    "GATE 2025 CS2": {
+     "n": 65,
+     "topic_accuracy": 0.662,
+     "topic_macro_f1": 0.517,
+     "unit_accuracy": 0.877
+    },
+    "GATE 2026 CS1": {
+     "n": 65,
+     "topic_accuracy": 0.769,
+     "topic_macro_f1": 0.662,
+     "unit_accuracy": 0.892
+    },
+    "GATE 2026 CS2": {
+     "n": 65,
+     "topic_accuracy": 0.692,
+     "topic_macro_f1": 0.593,
+     "unit_accuracy": 0.831
+    }
+   }
+  },
+  "leave_one_year_out": {
+   "folds": 16,
+   "summary": {
+    "student": {
+     "topic_accuracy": {
+      "mean": 0.628,
+      "std": 0.202,
+      "pooled": 0.616
+     },
+     "topic_macro_f1": {
+      "mean": 0.533,
+      "std": 0.209,
+      "pooled": 0.52
+     },
+     "unit_accuracy": {
+      "mean": 0.762,
+      "std": 0.222,
+      "pooled": 0.743
+     }
+    },
+    "majority": {
+     "topic_accuracy": {
+      "mean": 0.075,
+      "std": 0.03,
+      "pooled": 0.079
+     },
+     "topic_macro_f1": {
+      "mean": 0.003,
+      "std": 0.001,
+      "pooled": 0.003
+     },
+     "unit_accuracy": {
+      "mean": 0.148,
+      "std": 0.023,
+      "pooled": 0.148
+     }
+    },
+    "zero_shot": {
+     "topic_accuracy": {
+      "mean": 0.545,
+      "std": 0.191,
+      "pooled": 0.533
+     },
+     "topic_macro_f1": {
+      "mean": 0.47,
+      "std": 0.184,
+      "pooled": 0.456
+     },
+     "unit_accuracy": {
+      "mean": 0.731,
+      "std": 0.196,
+      "pooled": 0.713
+     }
+    }
+   },
+   "per_year": [
+    {
+     "year": 2011,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.677,
+      "unit_accuracy": 0.8
+     },
+     "majority": {
+      "topic_accuracy": 0.077,
+      "unit_accuracy": 0.138
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.585,
+      "unit_accuracy": 0.769
+     }
+    },
+    {
+     "year": 2012,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.646,
+      "unit_accuracy": 0.831
+     },
+     "majority": {
+      "topic_accuracy": 0.077,
+      "unit_accuracy": 0.138
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.585,
+      "unit_accuracy": 0.738
+     }
+    },
+    {
+     "year": 2013,
+     "n": 60,
+     "student": {
+      "topic_accuracy": 0.55,
+      "unit_accuracy": 0.7
+     },
+     "majority": {
+      "topic_accuracy": 0.067,
+      "unit_accuracy": 0.15
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.483,
+      "unit_accuracy": 0.767
+     }
+    },
+    {
+     "year": 2014,
+     "n": 184,
+     "student": {
+      "topic_accuracy": 0.712,
+      "unit_accuracy": 0.832
+     },
+     "majority": {
+      "topic_accuracy": 0.082,
+      "unit_accuracy": 0.168
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.554,
+      "unit_accuracy": 0.777
+     }
+    },
+    {
+     "year": 2015,
+     "n": 198,
+     "student": {
+      "topic_accuracy": 0.121,
+      "unit_accuracy": 0.162
+     },
+     "majority": {
+      "topic_accuracy": 0.152,
+      "unit_accuracy": 0.152
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.111,
+      "unit_accuracy": 0.207
+     }
+    },
+    {
+     "year": 2016,
+     "n": 130,
+     "student": {
+      "topic_accuracy": 0.685,
+      "unit_accuracy": 0.831
+     },
+     "majority": {
+      "topic_accuracy": 0.1,
+      "unit_accuracy": 0.154
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.577,
+      "unit_accuracy": 0.831
+     }
+    },
+    {
+     "year": 2017,
+     "n": 131,
+     "student": {
+      "topic_accuracy": 0.733,
+      "unit_accuracy": 0.824
+     },
+     "majority": {
+      "topic_accuracy": 0.053,
+      "unit_accuracy": 0.137
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.573,
+      "unit_accuracy": 0.718
+     }
+    },
+    {
+     "year": 2018,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.785,
+      "unit_accuracy": 0.862
+     },
+     "majority": {
+      "topic_accuracy": 0.062,
+      "unit_accuracy": 0.154
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.662,
+      "unit_accuracy": 0.862
+     }
+    },
+    {
+     "year": 2019,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.738,
+      "unit_accuracy": 0.892
+     },
+     "majority": {
+      "topic_accuracy": 0.077,
+      "unit_accuracy": 0.154
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.6,
+      "unit_accuracy": 0.846
+     }
+    },
+    {
+     "year": 2020,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.108,
+      "unit_accuracy": 0.215
+     },
+     "majority": {
+      "topic_accuracy": 0.123,
+      "unit_accuracy": 0.215
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.031,
+      "unit_accuracy": 0.246
+     }
+    },
+    {
+     "year": 2021,
+     "n": 126,
+     "student": {
+      "topic_accuracy": 0.683,
+      "unit_accuracy": 0.857
+     },
+     "majority": {
+      "topic_accuracy": 0.095,
+      "unit_accuracy": 0.159
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.54,
+      "unit_accuracy": 0.794
+     }
+    },
+    {
+     "year": 2022,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.631,
+      "unit_accuracy": 0.815
+     },
+     "majority": {
+      "topic_accuracy": 0.046,
+      "unit_accuracy": 0.108
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.646,
+      "unit_accuracy": 0.785
+     }
+    },
+    {
+     "year": 2023,
+     "n": 66,
+     "student": {
+      "topic_accuracy": 0.742,
+      "unit_accuracy": 0.894
+     },
+     "majority": {
+      "topic_accuracy": 0.045,
+      "unit_accuracy": 0.152
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.621,
+      "unit_accuracy": 0.788
+     }
+    },
+    {
+     "year": 2024,
+     "n": 130,
+     "student": {
+      "topic_accuracy": 0.762,
+      "unit_accuracy": 0.892
+     },
+     "majority": {
+      "topic_accuracy": 0.046,
+      "unit_accuracy": 0.138
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.692,
+      "unit_accuracy": 0.869
+     }
+    },
+    {
+     "year": 2025,
+     "n": 130,
+     "student": {
+      "topic_accuracy": 0.7,
+      "unit_accuracy": 0.9
+     },
+     "majority": {
+      "topic_accuracy": 0.062,
+      "unit_accuracy": 0.138
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.723,
+      "unit_accuracy": 0.869
+     }
+    },
+    {
+     "year": 2026,
+     "n": 130,
+     "student": {
+      "topic_accuracy": 0.777,
+      "unit_accuracy": 0.885
+     },
+     "majority": {
+      "topic_accuracy": 0.038,
+      "unit_accuracy": 0.115
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.731,
+      "unit_accuracy": 0.831
+     }
+    }
+   ]
+  }
+ },
+ "gate_da": {
+  "area": "gate_da",
+  "questions": 250,
+  "papers": 4,
+  "classes": 37,
+  "years": [
+   2024,
+   2026
+  ],
+  "temporal_holdout": {
+   "test_years": [
+    2026
+   ],
+   "train_questions": 185,
+   "test_questions": 65,
+   "test_papers": 1,
+   "test_fraction": 0.26,
+   "test_classes": 30,
+   "student": {
+    "n": 65,
+    "topic_accuracy": 0.446,
+    "topic_macro_f1": 0.418,
+    "unit_accuracy": 0.754
+   },
+   "majority": {
+    "n": 65,
+    "topic_accuracy": 0.031,
+    "topic_macro_f1": 0.002,
+    "unit_accuracy": 0.215
+   },
+   "zero_shot": {
+    "n": 65,
+    "topic_accuracy": 0.446,
+    "topic_macro_f1": 0.425,
+    "unit_accuracy": 0.815
+   },
+   "per_paper": {
+    "GATE 2026 DA": {
+     "n": 65,
+     "topic_accuracy": 0.446,
+     "topic_macro_f1": 0.418,
+     "unit_accuracy": 0.754
+    }
+   }
+  },
+  "leave_one_year_out": {
+   "folds": 3,
+   "summary": {
+    "student": {
+     "topic_accuracy": {
+      "mean": 0.442,
+      "std": 0.019,
+      "pooled": 0.436
+     },
+     "topic_macro_f1": {
+      "mean": 0.351,
+      "std": 0.054,
+      "pooled": 0.337
+     },
+     "unit_accuracy": {
+      "mean": 0.741,
+      "std": 0.03,
+      "pooled": 0.732
+     }
+    },
+    "majority": {
+     "topic_accuracy": {
+      "mean": 0.026,
+      "std": 0.007,
+      "pooled": 0.024
+     },
+     "topic_macro_f1": {
+      "mean": 0.002,
+      "std": 0.0,
+      "pooled": 0.002
+     },
+     "unit_accuracy": {
+      "mean": 0.158,
+      "std": 0.06,
+      "pooled": 0.14
+     }
+    },
+    "zero_shot": {
+     "topic_accuracy": {
+      "mean": 0.577,
+      "std": 0.097,
+      "pooled": 0.584
+     },
+     "topic_macro_f1": {
+      "mean": 0.527,
+      "std": 0.073,
+      "pooled": 0.534
+     },
+     "unit_accuracy": {
+      "mean": 0.857,
+      "std": 0.047,
+      "pooled": 0.852
+     }
+    }
+   },
+   "per_year": [
+    {
+     "year": 2024,
+     "n": 120,
+     "student": {
+      "topic_accuracy": 0.417,
+      "unit_accuracy": 0.7
+     },
+     "majority": {
+      "topic_accuracy": 0.017,
+      "unit_accuracy": 0.075
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.608,
+      "unit_accuracy": 0.833
+     }
+    },
+    {
+     "year": 2025,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.462,
+      "unit_accuracy": 0.769
+     },
+     "majority": {
+      "topic_accuracy": 0.031,
+      "unit_accuracy": 0.185
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.677,
+      "unit_accuracy": 0.923
+     }
+    },
+    {
+     "year": 2026,
+     "n": 65,
+     "student": {
+      "topic_accuracy": 0.446,
+      "unit_accuracy": 0.754
+     },
+     "majority": {
+      "topic_accuracy": 0.031,
+      "unit_accuracy": 0.215
+     },
+     "zero_shot": {
+      "topic_accuracy": 0.446,
+      "unit_accuracy": 0.815
+     }
+    }
+   ]
+  }
+ }
+}
